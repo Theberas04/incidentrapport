@@ -72,12 +72,22 @@
   input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,163,242,.14);background:#fff}
   textarea#invoer{min-height:230px}
   .onder-veld{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  details.extra{margin-top:16px;border:1px dashed #d7e3f2;border-radius:12px;background:#fafcff;padding:0 14px}
+  details.extra[open]{padding-bottom:16px}
+  details.extra summary{cursor:pointer;list-style:none;padding:12px 0;font-size:13px;font-weight:600;color:#33445c;
+    display:flex;align-items:center;gap:8px}
+  details.extra summary::-webkit-details-marker{display:none}
+  details.extra summary::before{content:"+";font-weight:800;color:var(--accent);width:12px}
+  details.extra[open] summary::before{content:"–"}
+  details.extra summary span{font-weight:400;color:var(--sub);font-size:12.5px}
+  details.extra .veld-rij{margin-top:4px}
   .knop{
     border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
     background:var(--merk);color:#fff;box-shadow:0 6px 16px rgba(46,163,242,.28);
   }
   .knop:hover{filter:brightness(1.04)}
   .knop:disabled{opacity:.55;cursor:progress;box-shadow:none}
+  .knop.groot{padding:13px 22px;font-size:15px}
   .knop.zacht{background:#eef5fd;color:var(--diep);box-shadow:none}
   .knop.zacht:hover{background:#e3effc}
   .knop.gevaar{background:#fdeceb;color:var(--rood);box-shadow:none}
@@ -238,47 +248,48 @@
     <!-- nieuw -->
     <section id="view-nieuw">
       <h1 class="titel">Wat is er gebeurd?</h1>
-      <p class="lead">Schrijf of plak de melding zoals je hem hebt — slordig mag. Noem de verantwoordelijke partij en je krijgt hetzelfde verhaal als zakelijk ticket, in het Engels en het Nederlands.</p>
+      <p class="lead">Schrijf of plak wat er gebeurd is — slordig mag, in het Nederlands of in het Engels. De app maakt er een zakelijke tekst van, in beide talen, die zo in een ticket past.</p>
 
       <div class="kaart">
         <div class="kaart-lijf">
-          <label class="veld" for="invoer">De melding</label>
-          <textarea id="invoer" placeholder="Bijv.: Voor de UEFA EURO 2028 loting was Engels mix op spoor 1&amp;2 geboekt en IS op 3&amp;4. LiveCenter zag dat er geen IS binnenkwam, belde Bangor MCR, die zeiden dat ze alleen audio op pair één hadden..."></textarea>
+          <textarea id="invoer" aria-label="Wat is er gebeurd?" placeholder="Typ of plak het zoals je het aan een collega zou doorgeven — slordig mag, in het Nederlands of in het Engels. Bijv.: &quot;Tijdens de eerste 7 minuten van Lazio v Atalanta stond de Italiaanse commentaar op de Franse MTA-pair. Na contact van Leeds MCR hebben we de shuffle op de AUPROC gecorrigeerd.&quot;"></textarea>
 
-          <div class="veld-rij">
-            <div>
-              <label class="veld" for="event">Productie / evenement</label>
-              <input type="text" id="event" placeholder="UEFA EURO 2028 Qualifying – Group Stage Draw">
+          <details class="extra">
+            <summary>Extra gegevens <span>optioneel — de app haalt het ook uit je tekst</span></summary>
+            <div class="veld-rij">
+              <div>
+                <label class="veld" for="event">Productie / evenement</label>
+                <input type="text" id="event" placeholder="UEFA EURO 2028 – Group Stage Draw">
+              </div>
+              <div>
+                <label class="veld" for="datum">Datum en tijd</label>
+                <input type="text" id="datum" placeholder="12-06-2026 17:05">
+              </div>
+              <div>
+                <label class="veld" for="verantwoordelijke">Verantwoordelijke partij</label>
+                <input type="text" id="verantwoordelijke" placeholder="Bangor MCR">
+              </div>
             </div>
-            <div>
-              <label class="veld" for="datum">Datum en tijd</label>
-              <input type="text" id="datum" placeholder="12-06-2026 17:05">
+            <div class="veld-rij twee" style="margin-top:14px">
+              <div>
+                <label class="veld" for="brontaal">Taal van de melding</label>
+                <select id="brontaal">
+                  <option value="nl">Nederlands</option>
+                  <option value="en">Engels</option>
+                </select>
+              </div>
+              <div>
+                <label class="veld">Voorbeeld</label>
+                <button class="knop-kaal" type="button" id="voorbeeld" style="width:100%;padding:10px 12px;text-align:left">
+                  Voorbeeld invullen (EURO 2028-loting)
+                </button>
+              </div>
             </div>
-            <div>
-              <label class="veld" for="verantwoordelijke">Verantwoordelijke partij</label>
-              <input type="text" id="verantwoordelijke" placeholder="Bangor MCR">
-            </div>
-          </div>
-
-          <div class="veld-rij twee" style="margin-top:14px">
-            <div>
-              <label class="veld" for="brontaal">Taal van de melding</label>
-              <select id="brontaal">
-                <option value="nl">Nederlands</option>
-                <option value="en">Engels</option>
-              </select>
-            </div>
-            <div>
-              <label class="veld">Extra</label>
-              <button class="knop-kaal" type="button" id="voorbeeld" style="width:100%;padding:10px 12px;text-align:left">
-                Voorbeeld invullen (EURO 2028-loting)
-              </button>
-            </div>
-          </div>
+          </details>
 
           <div class="onder-veld">
-            <button class="knop" id="maak">Maak tweetalig rapport</button>
-            <span class="klein" id="maak-hint">De AI herschrijft alleen wat je intypt — er wordt niets verzonnen.</span>
+            <button class="knop groot" id="maak">Maak de tekst (EN + NL)</button>
+            <span class="klein" id="maak-hint">Je hoeft alleen te typen wat er gebeurd is — de rest gaat vanzelf.</span>
           </div>
           <div class="fout" id="maak-fout"></div>
         </div>
@@ -555,7 +566,7 @@ async function startApp() {
     ? '<span class="badge">AI gekoppeld</span>'
     : '<span class="badge nee">Nog geen AI-sleutel</span>';
   $("maak-hint").textContent = S.status.ai_klaar
-    ? "De AI herschrijft alleen wat je intypt — er wordt niets verzonnen."
+    ? "Je hoeft alleen te typen wat er gebeurd is — de rest gaat vanzelf."
     : "Stel eerst de AI-sleutel in bij Instellingen.";
   toon("nieuw");
   await laadHistorie();
@@ -601,7 +612,7 @@ async function maakRapport() {
     foutIn("maak-fout", e.message);
   } finally {
     knop.disabled = false;
-    knop.textContent = "Maak tweetalig rapport";
+    knop.textContent = "Maak de tekst (EN + NL)";
   }
 }
 
@@ -746,7 +757,8 @@ $("voorbeeld").addEventListener("click", () => {
   $("datum").value = "12-06-2026 17:05:40";
   $("verantwoordelijke").value = "Bangor MCR";
   $("brontaal").value = "nl";
-  meld("Voorbeeld ingevuld. Klik op ‘Maak tweetalig rapport’.");
+  document.querySelector("details.extra").open = true;
+  meld("Voorbeeld ingevuld. Klik op ‘Maak de tekst’.");
 });
 $("res-bewerk").addEventListener("click", () => zetBewerkmodus(!S.bewerken));
 $("res-annuleer").addEventListener("click", () => {

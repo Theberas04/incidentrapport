@@ -4,10 +4,12 @@
 
 ![Incidentrapport: één melding, twee talen](docs/img/resultaat.png)
 
-Je plakt een ruwe melding van een uitzendincident — zoals je hem in een ticket of een appgroep typt —
-noemt de partij die verantwoordelijk was, en de app schrijft daar een nette **Incident Description**
-van, in het Engels en in het Nederlands. Zelfde inhoud, zelfde opbouw, allebei copy-paste klaar.
+Je typt of plakt wat er gebeurd is — zoals je het in een ticket of een appgroep zou zetten, slordig
+mag. Meer is het niet. De app maakt daar een nette **Incident Description** van, in het Engels én in het
+Nederlands, en leidt zelf af wie waarvoor verantwoordelijk was. Zelfde inhoud, zelfde opbouw, allebei
+copy-paste klaar.
 
+- **Eén vak, klaar.** Je hoeft alleen te typen wat er gebeurd is; de rest leidt de app zelf af.
 - **Twee talen, één verhaal.** De AI herschrijft alleen wat je aanlevert; er wordt niets bij verzonnen.
 - **Zoals een ticket hoort te lezen.** Kop, bullets, tijden (tot op de seconde), en één regel die de
   verantwoordelijke partij expliciet noemt.
@@ -39,7 +41,7 @@ Alleen kijken wat er zou gebeuren: zet `DROOG=1` vóór de one-liner. Alleen de 
 
 | Scherm | Wat je doet |
 |---|---|
-| **Nieuw** | Melding plakken, productie/datum en de verantwoordelijke partij invullen, op *Maak tweetalig rapport* klikken. |
+| **Nieuw** | Wat er gebeurd is in het vak typen en op *Maak de tekst (EN + NL)* klikken. Productie, datum en verantwoordelijke partij zijn optioneel (onder *Extra gegevens*) en worden anders uit je tekst gehaald. |
 | **Resultaat** | Twee kolommen (EN / NL), elk met *Kopiëren* en *.md*. Via *Bewerken* pas je de tekst aan; *Afdrukken / PDF* maakt er een document van. |
 | **Historie** | Zoeken op nummer, productie, partij of tekst; een rapport openen om het opnieuw te gebruiken. |
 | **Instellingen** | AI-sleutel, model (elk OpenRouter-model), adres van de AI-dienst, standaard brontaal, wachtwoord. |

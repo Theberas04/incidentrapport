@@ -204,6 +204,7 @@ Vorm per taal (dit is de vorm die de gebruiker wil, houd je er strikt aan):
 - Staan er regels als `EVT 34: Live impact between 19:53:15 - 19:55:05` in de melding, neem die dan letterlijk op als eigen bullet.
 - Bevat de melding een conclusie over de oorzaak of waar het probleem lag (bijv. "not from site, but incoming to us"), sluit dan af met `• Concluding: ...` (EN) of `• Concluderend: ...` (NL).
 - Sluit altijd af met één bullet die de verantwoordelijke partij expliciet noemt: `• Responsible: <partij> – <wat zij deden of nalieten>.` (EN) en `• Verantwoordelijk: <partij> – <wat zij deden of nalieten>.` (NL).
+- Is er geen verantwoordelijke partij opgegeven, leid die dan zelf af uit de melding: wie leverde het signaal, wie nam de beslissing, wie veroorzaakte het probleem. Verzin nooit een partijnaam; noem alleen namen die in de melding staan.
 - Geen inleiding, geen samenvatting, geen kopjes zoals "Summary", geen mening of schuld buiten wat de melding zegt.
 - Gebruik geen naam van de melder; schrijf vanuit het systeem/de operatie ("LiveCenter noticed…", "we corrected…").
 
