@@ -156,7 +156,7 @@ def wachtwoord_klopt(wachtwoord: str, zout: str, opgeslagen: str) -> bool:
 
 def sessie_maak(gebruiker_id: int) -> str:
     sleutel = secrets.token_urlsafe(32)
-    vervalt = datetime.fromtimestamp(time.time() + 120 * 86400, tz=timezone.utc).isoformat()
+    vervalt = datetime.fromtimestamp(time.time() + 120 * 86400, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     with _db_lock:
         conn = db()
         conn.execute("DELETE FROM sessies WHERE vervalt < ?", (nu(),))

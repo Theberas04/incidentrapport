@@ -43,7 +43,7 @@
   nav.tabs button:hover{background:#eef4fb;color:var(--tekst)}
   nav.tabs button.actief{background:#e8f3fe;color:var(--diep);font-weight:600}
   .top .rechts{margin-left:auto;display:flex;align-items:center;gap:10px}
-  .wie{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:7px}
+  .wie{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:7px;white-space:nowrap}
   .wie .stip{width:7px;height:7px;border-radius:50%;background:var(--groen)}
   .knop-kaal{border:1px solid var(--lijn);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;
     font-size:13px;color:var(--sub);cursor:pointer}
@@ -169,7 +169,17 @@
     .inst-rij{grid-template-columns:1fr;gap:8px}
     .lijst .nr{width:auto}
     .lijst .datum{display:none}
-    nav.tabs{display:none}
+    .top .wrap{height:auto;min-height:58px;flex-wrap:wrap;padding:9px 16px;row-gap:6px}
+    .merk{order:1}
+    .top .rechts{order:2;margin-left:auto}
+    .wie{display:none}
+    nav.tabs{order:3;width:100%;margin-left:0;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+    nav.tabs::-webkit-scrollbar{display:none}
+    nav.tabs button{flex:0 0 auto;padding:7px 12px}
+    main{padding:18px 0 48px}
+    h1.titel{font-size:22px}
+    .resultaat-kop .knoppen{margin-left:0;width:100%}
+    .kaart-kop .hint{display:none}
   }
   @media print{
     header.top,nav.tabs,.resultaat-kop .knoppen,.taal-kop .knoppen,.resultaat-voet,.toast{display:none !important}
