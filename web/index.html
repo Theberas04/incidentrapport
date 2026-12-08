@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incidentrapport · EN / NL</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#f4f7fb; --kaart:#ffffff; --lijn:#e3eaf4; --tekst:#0f172a; --sub:#5b6b83;
+    --accent:#2ea3f2; --diep:#1e73be; --merk:linear-gradient(100deg,#5ff0e8,#2ea3f2 55%,#1e73be);
+    --groen:#0f9d58; --rood:#d93025; --let-op:#b45309;
+    --r:14px; --schaduw:0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(30,115,190,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--tekst); -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--diep)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* ── header ───────────────────────────────────────────── */
+  header.top{
+    background:rgba(255,255,255,.92); border-bottom:1px solid var(--lijn);
+    position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.4) blur(8px);
+  }
+  .top .wrap{display:flex;align-items:center;gap:16px;height:64px}
+  .merk{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit;flex:none}
+  .merk .blok{
+    width:34px;height:34px;border-radius:10px;background:var(--merk);
+    display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;letter-spacing:.5px;
+    box-shadow:0 4px 12px rgba(46,163,242,.35);
+  }
+  .merk b{font-size:15px;letter-spacing:-.01em;display:block;line-height:1.15}
+  .merk span{font-size:11.5px;color:var(--sub);letter-spacing:.02em}
+  nav.tabs{display:flex;gap:4px;margin-left:14px}
+  nav.tabs button{
+    border:0;background:transparent;color:var(--sub);font:inherit;font-size:14px;
+    padding:8px 13px;border-radius:9px;cursor:pointer;
+  }
+  nav.tabs button:hover{background:#eef4fb;color:var(--tekst)}
+  nav.tabs button.actief{background:#e8f3fe;color:var(--diep);font-weight:600}
+  .top .rechts{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .wie{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:7px}
+  .wie .stip{width:7px;height:7px;border-radius:50%;background:var(--groen)}
+  .knop-kaal{border:1px solid var(--lijn);background:#fff;border-radius:9px;padding:7px 12px;font:inherit;
+    font-size:13px;color:var(--sub);cursor:pointer}
+  .knop-kaal:hover{border-color:#c9d8ea;color:var(--tekst)}
+
+  /* ── kaarten en koppen ────────────────────────────────── */
+  main{padding:26px 0 60px}
+  .kaart{background:var(--kaart);border:1px solid var(--lijn);border-radius:var(--r);box-shadow:var(--schaduw)}
+  .kaart + .kaart{margin-top:18px}
+  .kaart-kop{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--lijn)}
+  .kaart-kop h2{margin:0;font-size:15px;letter-spacing:-.01em}
+  .kaart-kop .hint{color:var(--sub);font-size:12.5px;margin-left:auto}
+  .kaart-lijf{padding:20px}
+  h1.titel{font-size:26px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:14.5px}
+
+  /* ── formulier ────────────────────────────────────────── */
+  label.veld{display:block;font-size:12.5px;font-weight:600;color:#33445c;margin:0 0 6px}
+  .veld-rij{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-top:16px}
+  .veld-rij.twee{grid-template-columns:1fr 1fr}
+  input[type=text],input[type=password],input[type=datetime-local],select,textarea{
+    width:100%;border:1px solid var(--lijn);background:#fbfdff;border-radius:10px;padding:10px 12px;
+    font:inherit;font-size:14px;color:var(--tekst);outline:none;transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{resize:vertical;line-height:1.6}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,163,242,.14);background:#fff}
+  textarea#invoer{min-height:230px}
+  .onder-veld{display:flex;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .knop{
+    border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    background:var(--merk);color:#fff;box-shadow:0 6px 16px rgba(46,163,242,.28);
+  }
+  .knop:hover{filter:brightness(1.04)}
+  .knop:disabled{opacity:.55;cursor:progress;box-shadow:none}
+  .knop.zacht{background:#eef5fd;color:var(--diep);box-shadow:none}
+  .knop.zacht:hover{background:#e3effc}
+  .knop.gevaar{background:#fdeceb;color:var(--rood);box-shadow:none}
+  .klein{font-size:12.5px;color:var(--sub)}
+  .fout{background:#fdeceb;border:1px solid #f7c9c5;color:#8a1c14;border-radius:10px;padding:10px 13px;
+    font-size:13.5px;margin-top:14px;display:none}
+  .fout.zien{display:block}
+
+  /* ── resultaat ────────────────────────────────────────── */
+  .resultaat-kop{display:flex;align-items:flex-start;gap:14px;padding:16px 20px;border-bottom:1px solid var(--lijn);flex-wrap:wrap}
+  .resultaat-kop .meta{min-width:0}
+  .resultaat-kop .nummer{font-size:11.5px;font-weight:700;letter-spacing:.06em;color:var(--diep);text-transform:uppercase}
+  .resultaat-kop h2{margin:2px 0 0;font-size:17px;letter-spacing:-.01em}
+  .resultaat-kop .regel{font-size:12.5px;color:var(--sub);margin-top:3px}
+  .resultaat-kop .knoppen{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .talen{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .taal{border-right:1px solid var(--lijn);min-width:0}
+  .taal:last-child{border-right:0}
+  .taal-kop{display:flex;align-items:center;gap:9px;padding:11px 18px;background:#f8fbff;border-bottom:1px solid var(--lijn)}
+  .taal-kop .vlag{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--diep);
+    padding:3px 7px;border-radius:6px}
+  .taal-kop .naam{font-size:13px;font-weight:600}
+  .taal-kop .knoppen{margin-left:auto;display:flex;gap:6px}
+  .icoon-knop{border:1px solid var(--lijn);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;
+    color:var(--sub);cursor:pointer;font-family:inherit}
+  .icoon-knop:hover{border-color:#c9d8ea;color:var(--tekst)}
+  .taal-lijf{padding:18px;min-height:180px;overflow-wrap:anywhere}
+  .tekstblok{font-size:14px;line-height:1.65}
+  .tekstblok h2{font-size:15px;margin:0 0 12px;letter-spacing:.01em}
+  .tekstblok p{margin:0 0 11px}
+  .tekstblok p.bullet{display:flex;gap:9px;padding-left:2px}
+  .tekstblok p.bullet .dot{color:var(--accent);font-weight:800;line-height:1.5}
+  .tekstblok p.bullet .body{flex:1}
+  .tekstblok .verantw{background:#f2f9ff;border-left:3px solid var(--accent);padding:8px 12px;border-radius:0 8px 8px 0}
+  .taal-lijf textarea{min-height:340px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  .resultaat-voet{display:flex;gap:10px;align-items:center;padding:13px 20px;border-top:1px solid var(--lijn);
+    background:#fbfdff;font-size:12.5px;color:var(--sub);flex-wrap:wrap;border-radius:0 0 var(--r) var(--r)}
+  .resultaat-voet .rechts{margin-left:auto;display:flex;gap:8px}
+
+  /* ── historie ─────────────────────────────────────────── */
+  .zoek{display:flex;gap:10px;padding:16px 20px;border-bottom:1px solid var(--lijn)}
+  .zoek input{max-width:340px}
+  .lijst{list-style:none;margin:0;padding:0}
+  .lijst li{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--lijn);cursor:pointer}
+  .lijst li:last-child{border-bottom:0}
+  .lijst li:hover{background:#f8fbff}
+  .lijst .nr{font-size:11.5px;font-weight:700;color:var(--diep);letter-spacing:.05em;width:96px;flex:none}
+  .lijst .mid{min-width:0;flex:1}
+  .lijst .mid b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lijst .mid span{font-size:12.5px;color:var(--sub)}
+  .lijst .datum{font-size:12.5px;color:var(--sub);flex:none;text-align:right}
+  .leeg{padding:40px 20px;text-align:center;color:var(--sub);font-size:14px}
+
+  /* ── login ────────────────────────────────────────────── */
+  .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;
+    background:radial-gradient(900px 500px at 50% -10%,#e4f4ff,transparent),var(--bg)}
+  .login{width:min(430px,100%);background:#fff;border:1px solid var(--lijn);border-radius:18px;
+    box-shadow:0 20px 60px rgba(30,115,190,.10);padding:30px}
+  .login .blok{width:44px;height:44px;border-radius:13px;background:var(--merk);display:grid;place-items:center;
+    color:#fff;font-weight:800;font-size:15px;margin-bottom:16px;box-shadow:0 8px 20px rgba(46,163,242,.32)}
+  .login h1{font-size:21px;margin:0 0 4px;letter-spacing:-.02em}
+  .login p.sub{color:var(--sub);font-size:13.5px;margin:0 0 20px}
+  .login .veld-rij{grid-template-columns:1fr;margin-top:0}
+  .login label.veld{margin-top:14px}
+  .login .knop{width:100%;margin-top:20px;justify-content:center}
+
+  /* ── instellingen ─────────────────────────────────────── */
+  .inst-rij{display:grid;grid-template-columns:250px 1fr;gap:20px;padding:18px 0;border-bottom:1px solid var(--lijn);align-items:start}
+  .inst-rij:last-child{border-bottom:0}
+  .inst-rij .uitleg b{display:block;font-size:14px;margin-bottom:3px}
+  .inst-rij .uitleg span{font-size:12.5px;color:var(--sub)}
+  .status-regel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-top:10px}
+  .badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:20px;
+    background:#e9f7ee;color:var(--groen)}
+  .badge.nee{background:#fdf0e7;color:var(--let-op)}
+
+  /* ── toast ────────────────────────────────────────────── */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0f172a;color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;
+    opacity:0;pointer-events:none;transition:all .22s;z-index:60;max-width:90vw}
+  .toast.zien{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .verborgen{display:none !important}
+
+  @media (max-width:900px){
+    .veld-rij,.veld-rij.twee{grid-template-columns:1fr}
+    .talen{grid-template-columns:1fr}
+    .taal{border-right:0;border-bottom:1px solid var(--lijn)}
+    .inst-rij{grid-template-columns:1fr;gap:8px}
+    .lijst .nr{width:auto}
+    .lijst .datum{display:none}
+    nav.tabs{display:none}
+  }
+  @media print{
+    header.top,nav.tabs,.resultaat-kop .knoppen,.taal-kop .knoppen,.resultaat-voet,.toast{display:none !important}
+    body{background:#fff}
+    .kaart{box-shadow:none;border-color:#ddd}
+    .taal-lijf textarea{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ── login / eerste account ───────────────────────────────────────────── -->
+<div id="login" class="login-wrap verborgen">
+  <form id="loginform" class="login" autocomplete="on">
+    <div class="blok">IR</div>
+    <h1 id="login-titel">Inloggen</h1>
+    <p class="sub" id="login-sub">Tweetalige incidentverslagen voor uitzendoperaties.</p>
+    <div class="veld-rij">
+      <div>
+        <label class="veld" for="naam">Naam</label>
+        <input type="text" id="naam" autocomplete="username" required>
+      </div>
+      <div>
+        <label class="veld" for="wachtwoord">Wachtwoord</label>
+        <input type="password" id="wachtwoord" autocomplete="current-password" required>
+      </div>
+    </div>
+    <div class="fout" id="login-fout"></div>
+    <button class="knop" type="submit" id="login-knop">Inloggen</button>
+    <p class="klein" style="margin:14px 0 0" id="login-hint"></p>
+  </form>
+</div>
+
+<!-- ── app ──────────────────────────────────────────────────────────────── -->
+<div id="app" class="verborgen">
+  <header class="top">
+    <div class="wrap">
+      <a class="merk" href="#" onclick="return toon('nieuw')">
+        <div class="blok">IR</div>
+        <div><b>Incidentrapport</b><span>English &amp; Nederlands</span></div>
+      </a>
+      <nav class="tabs">
+        <button data-tab="nieuw" class="actief">Nieuw</button>
+        <button data-tab="historie">Historie</button>
+        <button data-tab="instellingen" id="tab-inst">Instellingen</button>
+      </nav>
+      <div class="rechts">
+        <span class="wie"><span class="stip"></span><span id="wie-naam"></span></span>
+        <button class="knop-kaal" id="uitloggen">Uitloggen</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- nieuw -->
+    <section id="view-nieuw">
+      <h1 class="titel">Wat is er gebeurd?</h1>
+      <p class="lead">Schrijf of plak de melding zoals je hem hebt — slordig mag. Noem de verantwoordelijke partij en je krijgt hetzelfde verhaal als zakelijk ticket, in het Engels en het Nederlands.</p>
+
+      <div class="kaart">
+        <div class="kaart-lijf">
+          <label class="veld" for="invoer">De melding</label>
+          <textarea id="invoer" placeholder="Bijv.: Voor de UEFA EURO 2028 loting was Engels mix op spoor 1&amp;2 geboekt en IS op 3&amp;4. LiveCenter zag dat er geen IS binnenkwam, belde Bangor MCR, die zeiden dat ze alleen audio op pair één hadden..."></textarea>
+
+          <div class="veld-rij">
+            <div>
+              <label class="veld" for="event">Productie / evenement</label>
+              <input type="text" id="event" placeholder="UEFA EURO 2028 Qualifying – Group Stage Draw">
+            </div>
+            <div>
+              <label class="veld" for="datum">Datum en tijd</label>
+              <input type="text" id="datum" placeholder="12-06-2026 17:05">
+            </div>
+            <div>
+              <label class="veld" for="verantwoordelijke">Verantwoordelijke partij</label>
+              <input type="text" id="verantwoordelijke" placeholder="Bangor MCR">
+            </div>
+          </div>
+
+          <div class="veld-rij twee" style="margin-top:14px">
+            <div>
+              <label class="veld" for="brontaal">Taal van de melding</label>
+              <select id="brontaal">
+                <option value="nl">Nederlands</option>
+                <option value="en">Engels</option>
+              </select>
+            </div>
+            <div>
+              <label class="veld">Extra</label>
+              <button class="knop-kaal" type="button" id="voorbeeld" style="width:100%;padding:10px 12px;text-align:left">
+                Voorbeeld invullen (EURO 2028-loting)
+              </button>
+            </div>
+          </div>
+
+          <div class="onder-veld">
+            <button class="knop" id="maak">Maak tweetalig rapport</button>
+            <span class="klein" id="maak-hint">De AI herschrijft alleen wat je intypt — er wordt niets verzonnen.</span>
+          </div>
+          <div class="fout" id="maak-fout"></div>
+        </div>
+      </div>
+
+      <!-- resultaat -->
+      <div class="kaart verborgen" id="resultaat">
+        <div class="resultaat-kop">
+          <div class="meta">
+            <div class="nummer" id="res-nummer">IR-2026-0001</div>
+            <h2 id="res-titel">—</h2>
+            <div class="regel" id="res-regel"></div>
+          </div>
+          <div class="knoppen">
+            <button class="knop-kaal" id="res-bewerk">Bewerken</button>
+            <button class="knop-kaal" id="res-kopieer">Alles kopiëren</button>
+            <button class="knop-kaal" id="res-print">Afdrukken / PDF</button>
+            <button class="knop-kaal" id="res-opnieuw">Opnieuw genereren</button>
+          </div>
+        </div>
+        <div class="talen">
+          <div class="taal" data-taal="en">
+            <div class="taal-kop">
+              <span class="vlag">EN</span><span class="naam">English</span>
+              <div class="knoppen">
+                <button class="icoon-knop" data-kopieer="en">Kopiëren</button>
+                <button class="icoon-knop" data-download="en">.md</button>
+              </div>
+            </div>
+            <div class="taal-lijf">
+              <div class="tekstblok" id="blok-en"></div>
+              <textarea id="edit-en" class="verborgen"></textarea>
+            </div>
+          </div>
+          <div class="taal" data-taal="nl">
+            <div class="taal-kop">
+              <span class="vlag">NL</span><span class="naam">Nederlands</span>
+              <div class="knoppen">
+                <button class="icoon-knop" data-kopieer="nl">Kopiëren</button>
+                <button class="icoon-knop" data-download="nl">.md</button>
+              </div>
+            </div>
+            <div class="taal-lijf">
+              <div class="tekstblok" id="blok-nl"></div>
+              <textarea id="edit-nl" class="verborgen"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="resultaat-voet">
+          <span id="res-status">Opgeslagen in de historie.</span>
+          <div class="rechts verborgen" id="res-opslaan-balk">
+            <button class="knop zacht" id="res-annuleer">Annuleren</button>
+            <button class="knop" id="res-opslaan">Wijzigingen opslaan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- historie -->
+    <section id="view-historie" class="verborgen">
+      <h1 class="titel">Historie</h1>
+      <p class="lead">Elk rapport blijft bewaard, met de oorspronkelijke melding erbij.</p>
+      <div class="kaart">
+        <div class="zoek">
+          <input type="text" id="zoek" placeholder="Zoek op nummer, productie, partij of tekst…">
+          <button class="knop-kaal" id="zoek-knop">Zoeken</button>
+        </div>
+        <ul class="lijst" id="historie-lijst"></ul>
+        <div class="leeg verborgen" id="historie-leeg">Nog geen rapporten. Maak er een op het tabblad Nieuw.</div>
+      </div>
+    </section>
+
+    <!-- instellingen -->
+    <section id="view-instellingen" class="verborgen">
+      <h1 class="titel">Instellingen</h1>
+      <p class="lead">De AI-sleutel wordt op deze server bewaard en nooit naar de browser gestuurd.</p>
+
+      <div class="kaart">
+        <div class="kaart-kop"><h2>Vertalen met AI</h2><span class="hint" id="ai-status"></span></div>
+        <div class="kaart-lijf" style="padding-top:4px">
+          <div class="inst-rij">
+            <div class="uitleg"><b>OpenRouter-sleutel</b><span>Een sleutel van openrouter.ai. Leeg laten = de bestaande sleutel houden.</span></div>
+            <div>
+              <input type="password" id="ai_sleutel" placeholder="sk-or-v1-…" autocomplete="off">
+              <div class="status-regel" id="sleutel-status"></div>
+            </div>
+          </div>
+          <div class="inst-rij">
+            <div class="uitleg"><b>Model</b><span>Standaard openai/gpt-4o-mini. Elk OpenRouter-model met JSON-antwoord werkt.</span></div>
+            <div>
+              <input type="text" id="ai_model" list="modellen" placeholder="openai/gpt-4o-mini">
+              <datalist id="modellen">
+                <option value="openai/gpt-4o-mini"></option>
+                <option value="openai/gpt-4.1-mini"></option>
+                <option value="anthropic/claude-3.5-haiku"></option>
+                <option value="google/gemini-2.0-flash-001"></option>
+                <option value="meta-llama/llama-3.3-70b-instruct"></option>
+              </datalist>
+            </div>
+          </div>
+          <div class="inst-rij">
+            <div class="uitleg"><b>Adres van de AI-dienst</b><span>Alleen nodig als je een andere OpenAI-compatible dienst gebruikt.</span></div>
+            <div><input type="text" id="ai_base" placeholder="https://openrouter.ai/api/v1"></div>
+          </div>
+          <div class="inst-rij">
+            <div class="uitleg"><b>Standaard brontaal</b><span>De taal waarin je meldingen meestal typt.</span></div>
+            <div>
+              <select id="brontaal-inst">
+                <option value="nl">Nederlands</option>
+                <option value="en">Engels</option>
+              </select>
+            </div>
+          </div>
+          <div class="onder-veld">
+            <button class="knop" id="inst-opslaan">Opslaan</button>
+            <button class="knop zacht" id="ai-test">Test verbinding</button>
+            <span class="klein" id="inst-melding"></span>
+          </div>
+          <div class="fout" id="inst-fout"></div>
+        </div>
+      </div>
+
+      <div class="kaart">
+        <div class="kaart-kop"><h2>Wachtwoord wijzigen</h2></div>
+        <div class="kaart-lijf">
+          <div class="veld-rij twee" style="margin-top:0">
+            <div><label class="veld" for="oud">Huidig wachtwoord</label><input type="password" id="oud" autocomplete="current-password"></div>
+            <div><label class="veld" for="nieuw">Nieuw wachtwoord (min. 8 tekens)</label><input type="password" id="nieuw" autocomplete="new-password"></div>
+          </div>
+          <div class="onder-veld">
+            <button class="knop zacht" id="wachtwoord-opslaan">Wachtwoord wijzigen</button>
+            <span class="klein" id="ww-melding"></span>
+          </div>
+          <div class="fout" id="ww-fout"></div>
+        </div>
+      </div>
+
+      <div class="kaart">
+        <div class="kaart-kop"><h2>Over deze app</h2></div>
+        <div class="kaart-lijf klein" id="over">
+          Incidentrapport <span id="versie"></span> · een melding erin, een tweetalig ticket eruit.
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const S = { status:null, rapport:null, rapporten:[], bewerken:false };
+const $ = (id) => document.getElementById(id);
+
+const VOORBEELD = `Voor de UEFA EURO 2028 Qualifying - Group Stage Draw was het volgende audio geboekt: Engels mix op spoor 1&2 en Int Sound op spoor 3&4.
+LiveCenter zag dat er geen IS binnenkwam, en belde zodra het evenement begon Bangor MCR. Die legden uit dat ze alleen audio op pair één binnen hadden en wisten niet zeker of daar Engelse commentaar op zat of alleen IS.
+Toen duidelijk was dat we alleen Engels mix kregen en geen schone IS, vroeg LiveCenter aan Leeds MCR of ze liever geen IS wilden met schone Spaanse commentaar op onze ozone, of de Engelse mix met Spaanse commentaar eroverheen.
+Leeds heeft het dubbel gecheckt en kwam terug met de conclusie dat dubbel commentaar beter was dan geen IS onder de Spaanse commentator.
+Om 17:05:40 heeft LiveCenter de inkomende Engelse mix gedubbeld naar de IS-pair van CCP.`;
+
+/* ── API ─────────────────────────────────────────────────────────────── */
+async function api(pad, opties = {}) {
+  const kop = { "X-Incidentrapport": "1" };
+  if (opties.body !== undefined) kop["Content-Type"] = "application/json";
+  const r = await fetch(pad, {
+    method: opties.method || "GET",
+    headers: kop,
+    credentials: "same-origin",
+    body: opties.body === undefined ? undefined : JSON.stringify(opties.body)
+  });
+  let data = {};
+  try { data = await r.json(); } catch (e) { data = {}; }
+  if (r.status === 401 && !pad.includes("/login") && !pad.includes("/account")) {
+    toonLogin();
+    throw new Error(data.fout || "Log opnieuw in.");
+  }
+  if (!r.ok) throw new Error(data.fout || ("Fout " + r.status));
+  return data;
+}
+
+/* ── meldingen ───────────────────────────────────────────────────────── */
+let toastTimer = null;
+function meld(tekst, fout) {
+  const t = $("toast");
+  t.textContent = tekst;
+  t.style.background = fout ? "#8a1c14" : "#0f172a";
+  t.classList.add("zien");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("zien"), 3200);
+}
+function foutIn(id, tekst) {
+  const el = $(id);
+  if (!tekst) { el.classList.remove("zien"); el.textContent = ""; return; }
+  el.textContent = tekst;
+  el.classList.add("zien");
+}
+
+/* ── markdown → html (klein, veilig) ─────────────────────────────────── */
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+}
+function fmt(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+}
+function mdHtml(md) {
+  const regels = String(md || "").split(/\r?\n/);
+  let uit = "";
+  let inLijst = false;
+  const sluitLijst = () => { if (inLijst) { uit += "</ul>"; inLijst = false; } };
+  for (const r of regels) {
+    const regel = r.trim();
+    if (!regel) { sluitLijst(); continue; }
+    const h = regel.match(/^#{2,3}\s+(.*)$/);
+    const h1 = regel.match(/^#\s+(.*)$/);
+    const bullet = regel.match(/^[•\-\*]\s+(.*)$/);
+    if (h) { sluitLijst(); uit += `<h2>${fmt(h[1])}</h2>`; }
+    else if (h1) { sluitLijst(); uit += `<h2>${fmt(h1[1])}</h2>`; }
+    else if (bullet) {
+      const tekst = bullet[1];
+      const verantw = /^(Responsible|Verantwoordelijk)\b/i.test(tekst);
+      uit += `<p class="bullet${verantw ? " verantw" : ""}"><span class="dot">•</span><span class="body">${fmt(tekst)}</span></p>`;
+    } else {
+      sluitLijst();
+      uit += `<p>${fmt(regel)}</p>`;
+    }
+  }
+  if (inLijst) uit += "</ul>";
+  return uit || "<p class='klein'>—</p>";
+}
+
+/* ── login ───────────────────────────────────────────────────────────── */
+function toonLogin() {
+  $("app").classList.add("verborgen");
+  $("login").classList.remove("verborgen");
+  if (S.status && S.status.eerste_gebruiker) {
+    $("login-titel").textContent = "Eerste account";
+    $("login-sub").textContent = "Maak het beheerdersaccount aan. Daarmee beheer je ook de AI-sleutel.";
+    $("login-knop").textContent = "Account aanmaken";
+    $("login-hint").textContent = "Kies een wachtwoord van minstens 8 tekens.";
+    $("wachtwoord").setAttribute("autocomplete", "new-password");
+  }
+}
+
+async function loginVerstuur(ev) {
+  ev.preventDefault();
+  foutIn("login-fout", "");
+  const eerste = S.status && S.status.eerste_gebruiker;
+  const naam = $("naam").value.trim();
+  const wachtwoord = $("wachtwoord").value;
+  $("login-knop").disabled = true;
+  try {
+    await api(eerste ? "/api/account" : "/api/login", { method: "POST", body: { naam, wachtwoord } });
+    $("wachtwoord").value = "";
+    await startApp();
+  } catch (e) {
+    foutIn("login-fout", e.message);
+  } finally {
+    $("login-knop").disabled = false;
+  }
+}
+
+/* ── app start ───────────────────────────────────────────────────────── */
+async function startApp() {
+  S.status = await api("/api/status");
+  if (!S.status.ingelogd) { toonLogin(); return; }
+  $("login").classList.add("verborgen");
+  $("app").classList.remove("verborgen");
+  $("wie-naam").textContent = S.status.gebruiker.naam + (S.status.is_beheerder ? " · beheerder" : "");
+  $("tab-inst").classList.toggle("verborgen", !S.status.is_beheerder);
+  $("versie").textContent = S.status.versie;
+  $("ai-status").innerHTML = S.status.ai_klaar
+    ? '<span class="badge">AI gekoppeld</span>'
+    : '<span class="badge nee">Nog geen AI-sleutel</span>';
+  $("maak-hint").textContent = S.status.ai_klaar
+    ? "De AI herschrijft alleen wat je intypt — er wordt niets verzonnen."
+    : "Stel eerst de AI-sleutel in bij Instellingen.";
+  toon("nieuw");
+  await laadHistorie();
+}
+
+function toon(tab) {
+  for (const naam of ["nieuw","historie","instellingen"]) {
+    const el = $("view-" + naam);
+    if (el) el.classList.toggle("verborgen", naam !== tab);
+  }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("actief", b.dataset.tab === tab));
+  if (tab === "historie") laadHistorie();
+  if (tab === "instellingen") laadInstellingen();
+  return false;
+}
+document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => toon(b.dataset.tab)));
+
+/* ── rapport maken ───────────────────────────────────────────────────── */
+async function maakRapport() {
+  foutIn("maak-fout", "");
+  const invoer = $("invoer").value.trim();
+  if (invoer.length < 20) { foutIn("maak-fout", "Beschrijf iets meer: minstens 20 tekens over wat er gebeurd is."); return; }
+  const knop = $("maak");
+  knop.disabled = true;
+  knop.textContent = "Bezig met schrijven…";
+  try {
+    const data = await api("/api/rapporten", {
+      method: "POST",
+      body: {
+        invoer,
+        verantwoordelijke: $("verantwoordelijke").value.trim(),
+        event: $("event").value.trim(),
+        datum: $("datum").value.trim(),
+        brontaal: $("brontaal").value
+      }
+    });
+    S.rapport = data.rapport;
+    S.bewerken = false;
+    toonRapport();
+    await laadHistorie();
+    $("resultaat").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    foutIn("maak-fout", e.message);
+  } finally {
+    knop.disabled = false;
+    knop.textContent = "Maak tweetalig rapport";
+  }
+}
+
+function toonRapport() {
+  const r = S.rapport;
+  if (!r) return;
+  $("resultaat").classList.remove("verborgen");
+  $("res-nummer").textContent = r.nummer;
+  $("res-titel").textContent = r.titel_nl || r.titel_en || "Incident";
+  const delen = [];
+  if (r.event) delen.push(r.event);
+  if (r.datum) delen.push(r.datum);
+  if (r.partij) delen.push("Verantwoordelijk: " + r.partij);
+  $("res-regel").textContent = delen.join("  ·  ");
+  $("blok-en").innerHTML = mdHtml(r.md_en);
+  $("blok-nl").innerHTML = mdHtml(r.md_nl);
+  $("edit-en").value = r.md_en;
+  $("edit-nl").value = r.md_nl;
+  zetBewerkmodus(false);
+  $("res-status").textContent = "Opgeslagen als " + r.nummer + ".";
+}
+
+function zetBewerkmodus(aan) {
+  S.bewerken = aan;
+  $("blok-en").classList.toggle("verborgen", aan);
+  $("blok-nl").classList.toggle("verborgen", aan);
+  $("edit-en").classList.toggle("verborgen", !aan);
+  $("edit-nl").classList.toggle("verborgen", !aan);
+  $("res-opslaan-balk").classList.toggle("verborgen", !aan);
+  $("res-bewerk").textContent = aan ? "Stop met bewerken" : "Bewerken";
+}
+
+async function slaBewerkingOp() {
+  const r = S.rapport;
+  if (!r) return;
+  try {
+    const data = await api("/api/rapporten/" + r.id, {
+      method: "PUT",
+      body: { md_en: $("edit-en").value, md_nl: $("edit-nl").value }
+    });
+    S.rapport = data.rapport;
+    toonRapport();
+    meld("Wijzigingen opgeslagen.");
+  } catch (e) { meld(e.message, true); }
+}
+
+/* ── historie ────────────────────────────────────────────────────────── */
+async function laadHistorie() {
+  try {
+    const zoek = $("zoek").value.trim();
+    const data = await api("/api/rapporten" + (zoek ? "?zoek=" + encodeURIComponent(zoek) : ""));
+    S.rapporten = data.rapporten || [];
+    const lijst = $("historie-lijst");
+    lijst.innerHTML = "";
+    for (const r of S.rapporten) {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="nr">${esc(r.nummer)}</span>
+        <span class="mid"><b>${esc(r.titel_nl || r.titel_en || "Zonder titel")}</b>
+        <span>${esc([r.event, r.partij].filter(Boolean).join(" · ") || "—")}</span></span>
+        <span class="datum">${esc((r.aangemaakt || "").slice(0, 10))}</span>`;
+      li.addEventListener("click", () => openRapport(r.id));
+      lijst.appendChild(li);
+    }
+    $("historie-leeg").classList.toggle("verborgen", S.rapporten.length > 0);
+  } catch (e) { meld(e.message, true); }
+}
+
+async function openRapport(id) {
+  try {
+    const data = await api("/api/rapporten/" + id);
+    S.rapport = data.rapport;
+    toon("nieuw");
+    toonRapport();
+    $("resultaat").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { meld(e.message, true); }
+}
+
+/* ── instellingen ────────────────────────────────────────────────────── */
+async function laadInstellingen() {
+  if (!S.status || !S.status.is_beheerder) return;
+  try {
+    const i = await api("/api/instellingen");
+    $("ai_model").value = i.ai_model || "";
+    $("ai_base").value = i.ai_base || "";
+    $("brontaal-inst").value = i.brontaal === "en" ? "en" : "nl";
+    $("ai_sleutel").value = "";
+    $("sleutel-status").innerHTML = i.ai_sleutel_gezet
+      ? `Sleutel ingesteld <span class="badge">${esc(i.ai_sleutel_hint)}</span>`
+      : '<span class="badge nee">Nog geen sleutel</span>';
+  } catch (e) { meld(e.message, true); }
+}
+
+async function bewaarInstellingen() {
+  foutIn("inst-fout", "");
+  const body = {
+    ai_model: $("ai_model").value.trim(),
+    ai_base: $("ai_base").value.trim(),
+    brontaal: $("brontaal-inst").value
+  };
+  const sleutel = $("ai_sleutel").value.trim();
+  if (sleutel) body.ai_sleutel = sleutel;
+  try {
+    await api("/api/instellingen", { method: "PUT", body });
+    $("inst-melding").textContent = "Opgeslagen.";
+    await startApp();
+    await laadInstellingen();
+    meld("Instellingen opgeslagen.");
+  } catch (e) {
+    foutIn("inst-fout", e.message);
+  }
+}
+
+async function testAi() {
+  foutIn("inst-fout", "");
+  const knop = $("ai-test");
+  const oud = knop.textContent;
+  knop.disabled = true;
+  knop.textContent = "Bezig…";
+  try {
+    const r = await api("/api/ai/test", { method: "POST" });
+    $("inst-melding").textContent = r.melding;
+    meld(r.melding);
+  } catch (e) {
+    foutIn("inst-fout", e.message);
+  } finally {
+    knop.disabled = false;
+    knop.textContent = oud;
+  }
+}
+
+/* ── events ──────────────────────────────────────────────────────────── */
+$("loginform").addEventListener("submit", loginVerstuur);
+$("uitloggen").addEventListener("click", async () => {
+  try { await api("/api/logout", { method: "POST" }); } catch (e) {}
+  S.status = null;
+  await startApp();
+});
+$("maak").addEventListener("click", maakRapport);
+$("voorbeeld").addEventListener("click", () => {
+  $("invoer").value = VOORBEELD;
+  $("event").value = "UEFA EURO 2028 Qualifying – Group Stage Draw";
+  $("datum").value = "12-06-2026 17:05:40";
+  $("verantwoordelijke").value = "Bangor MCR";
+  $("brontaal").value = "nl";
+  meld("Voorbeeld ingevuld. Klik op ‘Maak tweetalig rapport’.");
+});
+$("res-bewerk").addEventListener("click", () => zetBewerkmodus(!S.bewerken));
+$("res-annuleer").addEventListener("click", () => {
+  if (S.rapport) { $("edit-en").value = S.rapport.md_en; $("edit-nl").value = S.rapport.md_nl; }
+  zetBewerkmodus(false);
+});
+$("res-opslaan").addEventListener("click", slaBewerkingOp);
+$("res-print").addEventListener("click", () => window.print());
+$("res-opnieuw").addEventListener("click", () => {
+  $("resultaat").classList.add("verborgen");
+  $("invoer").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("invoer").focus();
+});
+
+async function kopieer(tekst) {
+  try {
+    await navigator.clipboard.writeText(tekst);
+    meld("Gekopieerd.");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = tekst; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
+    meld("Gekopieerd.");
+  }
+}
+
+document.querySelectorAll("[data-kopieer]").forEach(b => b.addEventListener("click", () => {
+  if (!S.rapport) return;
+  kopieer(S.rapport[b.dataset.kopieer === "en" ? "md_en" : "md_nl"]);
+}));
+document.querySelectorAll("[data-download]").forEach(b => b.addEventListener("click", () => {
+  if (!S.rapport) return;
+  window.location.href = "/api/rapporten/" + S.rapport.id + "/export?taal=" + b.dataset.download;
+}));
+
+$("res-kopieer").addEventListener("click", () => {
+  if (!S.rapport) return;
+  kopieer(S.rapport.md_en.trim() + "\n\n---\n\n" + S.rapport.md_nl.trim());
+});
+
+$("zoek").addEventListener("input", () => { clearTimeout(window.__zoekT); window.__zoekT = setTimeout(laadHistorie, 320); });
+$("zoek-knop").addEventListener("click", laadHistorie);
+$("inst-opslaan").addEventListener("click", bewaarInstellingen);
+$("ai-test").addEventListener("click", testAi);
+$("wachtwoord-opslaan").addEventListener("click", async () => {
+  foutIn("ww-fout", "");
+  try {
+    await api("/api/wachtwoord", { method: "POST", body: { oud: $("oud").value, nieuw: $("nieuw").value } });
+    $("oud").value = ""; $("nieuw").value = "";
+    meld("Wachtwoord gewijzigd.");
+  } catch (e) { foutIn("ww-fout", e.message); }
+});
+
+startApp().catch(() => toonLogin());
+</script>
+</body>
+</html>
